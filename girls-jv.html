@@ -428,14 +428,46 @@ function vOverview(){
     return `<div class="ls"><div class="lsh"><b>${esc(lab)} leaders</b><small>${unit}</small><span class="va" data-go="leaders">View all →</span></div>${body}</div>`;
   }).join("");
 
-  return `<div class="mute" style="margin-top:22px;font-weight:600">${SEASON}</div><h1 style="margin-top:4px">${TEAM} ${soc ? "soccer" : "basketball"}</h1><div class="big">${rc2(G)}</div><div class="mute">${n ? (w / n * 100).toFixed(1) : 0}% wins · home ${rc2(G.filter(g => g["Home / Away"] === "Home"))} · away ${rc2(G.filter(g => g["Home / Away"] === "Away"))}${soc ? ' <span title="Wins–losses–ties">(W–L–T)</span>' : ""}</div>
+  /* app-style overview blocks (phones only; hidden by CSS on larger screens) */
+  const wpct = n ? Math.round(w / n * 100) + "%" : "–", hm = G.filter(g => g["Home / Away"] === "Home"), aw = G.filter(g => g["Home / Away"] === "Away");
+  const ab2 = s => { s = String(s).trim(); const ws = s.split(/\s+/).filter(Boolean); return s.length <= 4 ? s.toUpperCase() : ws.length > 1 ? ws.map(x => x[0]).join("").slice(0, 3).toUpperCase() : s.slice(0, 3).toUpperCase(); };
+  const sub = (t, items) => `<div class="ovg2"><div class="ovh2">${t}</div><div class="ovr">${items.map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join("")}</div></div>`;
+  const offense = soc ? [["GF/G", n ? (pf/n).toFixed(1) : "0.0"], ["SH%", pc(sum("Total_G"), sum("Total_SH"))], ["SOT%", pc(sum("Total_SOT"), sum("Total_SH"))], ["SHOTS", pg("Total_SH")], ["CORN", pg("Total_CK")]]
+                      : [["PPG", n ? (pf/n).toFixed(1) : "0.0"], ["FG%", pc(sum("Total_FGM"), sum("Total_FGA"))], ["3P%", pc(sum("Total_3PM"), sum("Total_3PA"))], ["FT%", pc(sum("Total_FTM"), sum("Total_FTA"))], ["AST", pg("Total_AST")], ["TO", pg("Total_TOV")]];
+  const defense = soc ? [["GA/G", n ? (pa/n).toFixed(1) : "0.0"], ["CLEAN", cs], ["SAVES", pg("Total_SAV")], ["TKL", pg("Total_TKL")], ["FOULS", pg("Total_FC")]]
+                      : [["OPPG", n ? (pa/n).toFixed(1) : "0.0"], ["REB", pg("Total_REB")], ["STL", pg("Total_STL")], ["BLK", pg("Total_BLK")]];
+  const dg = G.slice(-10), dm = dg.map(g => num(g["Our Score"]) - num(g["Opp Score"])), mx = Math.max(1, ...dm.map(Math.abs));
+  const chart = dg.length ? `<div class="ovc"><div class="ovh3">Recent ${soc ? "goal" : "point"} differentials</div><div class="ovbars">${dg.map((g, i) => { const m = dm[i], h = Math.max(3, Math.round(Math.abs(m) / mx * 84)), lab = (m > 0 ? "+" : "") + m;
+    return `<div class="ovb ${m < 0 ? "neg" : "pos"}"><div class="up">${m >= 0 ? `<i>${lab}</i><s style="height:${h}px"></s>` : ""}</div><div class="dn">${m < 0 ? `<s style="height:${h}px"></s><i>${lab}</i>` : ""}</div><em>${g["Home / Away"] === "Away" ? "@" : "vs"}<br>${esc(ab2(g.Opponent))}</em></div>`; }).join("")}</div></div>` : "";
+  const strip = `<div class="ovs">${[[rc2(hm), "HOME"], [rc2(aw), "AWAY"], [wpct, "WIN %"], [n ? sgn((pf - pa) / n) : "0.0", "MARGIN"]].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>`;
+  const appBlocks = `<div class="ovm">${strip}<div class="ovh1"><b>${esc(SEASON.split(" · ")[0])}</b><span class="va" data-go="leaders">Leaders →</span></div>${sub("Offense", offense)}${sub("Defense", defense)}${chart}</div>`;
+
+  return `<div class="th"><img src="diberville_warriors.png" alt=""><div><div class="mute" style="margin-top:22px;font-weight:600">${SEASON}</div><h1 style="margin-top:4px">${TEAM} ${soc ? "soccer" : "basketball"}</h1><div class="big">${rc2(G)}</div><div class="mute">${n ? (w / n * 100).toFixed(1) : 0}% wins · home ${rc2(G.filter(g => g["Home / Away"] === "Home"))} · away ${rc2(G.filter(g => g["Home / Away"] === "Away"))}${soc ? ' <span title="Wins–losses–ties">(W–L–T)</span>' : ""}</div></div></div>
+  ${appBlocks}
   <div class="ov">
-    <section class="oc"><div class="och"><b>Team stats</b><span class="osub">${esc(seasonLine())}</span></div><div class="ovg">${tiles.join("")}</div></section>
+    <section class="oc oc-tiles"><div class="och"><b>Team stats</b><span class="osub">${esc(seasonLine())}</span></div><div class="ovg">${tiles.join("")}</div></section>
     <section class="oc"><div class="och"><b>Latest results</b><span class="va" data-go="schedule">View all →</span></div>${recent}</section>
     <section class="oc"><div class="och"><b>Stat leaders</b><span class="osub">${esc(seasonLine())}</span><button type="button" class="ovavg" data-mode="${mode === "pg" ? "tot" : "pg"}" aria-pressed="${mode === "pg"}"><span class="ovcb${mode === "pg" ? " on" : ""}"></span>Averages</button></div>${leaders}</section>
   </div>`;
 }
 function vSchedule(){
+  const soc = SPORT === "Soccer", MON = ["January","February","March","April","May","June","July","August","September","October","November","December"], WD = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  const played = g => g["Our Score"] !== "" && !isNaN(num(g["Our Score"]));
+  const dp = s => { const q = String(s).split("/"), d = new Date(+q[2], q[0] - 1, +q[1]); return isNaN(d) ? null : d; };
+  const groups = [], seen = {};
+  S.forEach(g => { const d = dp(g.Date), k = d ? d.getFullYear() + "-" + d.getMonth() : "x"; if (!seen[k]){ seen[k] = {label: d ? MON[d.getMonth()] : "Games", games: []}; groups.push(seen[k]); } seen[k].games.push([g, d]); });
+  const rc = a => { const w = a.filter(g => g.Result === "W").length, l = a.filter(g => g.Result === "L").length, t = a.filter(g => g.Result === "T").length; return soc ? w + "–" + l + "–" + t : w + "–" + l; };
+  const home = G.filter(g => g["Home / Away"] === "Home"), away = G.filter(g => g["Home / Away"] === "Away");
+  const abbr = n => { n = String(n).trim(); const w = n.split(/\s+/).filter(Boolean); return n.length <= 5 ? n : w.length > 1 ? w.map(x => x[0]).join("").slice(0, 3).toUpperCase() : n.slice(0, 4).toUpperCase(); };
+  const tiles = ([g, d]) => {
+    const ok = played(g), dt = d ? WD[d.getDay()] + " " + ord(d.getDate()) : esc(g.Date), r = g.Result, cls = r === "W" ? "W" : r === "L" ? "Lo" : "T";
+    return `<div class="stile${ok ? "" : " up"}"${ok ? ` data-go="g${esc(g["Game #"])}" role="link" tabindex="0"` : ""}><div class="st1"><b>${dt}</b><span>${ok ? esc(g.Record) : ""}</span></div><div class="st2"><span>${g["Home / Away"] === "Away" ? "@" : "vs"}</span>${lg(g.Opponent, 24)}<b title="${esc(g.Opponent)}">${esc(abbr(g.Opponent))}</b></div><div class="st3">${ok ? `<span class="${cls}">${esc(r)}</span> ${esc(g["Our Score"])}–${esc(g["Opp Score"])}` : "Upcoming"}</div></div>`;
+  };
+  const grid = groups.map(m => { const done = m.games.map(x => x[0]).filter(played);
+    return `<section class="smon"><div class="smh"><b>${m.label}</b><span>${done.length ? esc(rc(done)) : m.games.length + " game" + (m.games.length === 1 ? "" : "s")}</span></div><div class="sgrid">${m.games.map(tiles).join("")}</div></section>`; }).join("");
+  return `<h1>Schedule</h1><div class="schsum">${esc(rc(G))} · Home <b>${esc(rc(home))}</b> · Away <b>${esc(rc(away))}</b></div><div class="sch-m">${grid}</div><div class="sch-d">${vScheduleTable()}</div>`;
+}
+function vScheduleTable(){
   return `<h1>Schedule</h1><div class="scroll"><table><thead><tr><th>#</th><th>Date</th><th class="l">Opponent</th><th>Result</th><th>Score</th><th>Record</th></tr></thead><tbody>` +
    S.map(g => !(g["Our Score"] !== "" && !isNaN(num(g["Our Score"]))) ? `<tr class="up"><td>${esc(g["Game #"])}</td><td>${esc(g.Date)}</td><td class="l">${g["Home / Away"] === "Away" ? "@" : "vs"} ${lg(g.Opponent)}${esc(g.Opponent)}</td><td colspan="3">Upcoming</td></tr>` : `<tr class="go" data-go="g${g["Game #"]}"><td>${esc(g["Game #"])}</td><td>${esc(g.Date)}</td><td class="l">${g["Home / Away"] === "Away" ? "@" : "vs"} ${lg(g.Opponent)}${esc(g.Opponent)}</td><td class="${g.Result === "W" ? "W" : "Lo"}">${esc(g.Result)}</td><td>${g["Our Score"]}–${g["Opp Score"]}</td><td>${esc(g.Record)}</td></tr>`).join("") +
    `</tbody></table></div><p class="note">Tap a game to see its box score.</p>`;

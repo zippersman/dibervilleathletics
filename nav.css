@@ -28,3 +28,60 @@ a.nv-h:hover{text-decoration:underline}
   .nv-link,.nv-btn{padding:10px 9px;font-size:15px}
   .nv-link span{display:none}
 }
+
+/* ===== App-style mobile chrome (hidden on larger screens) — Real-app inspired: black, bold, floating pill tab bar ===== */
+.tb,.tb-sheet,.tb-chips,.tp{display:none}
+@media (max-width:640px){
+  :root{--tp-h:56px}
+  .nv{display:none!important}
+  html body.has-tb{background:#000;padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+  html{scroll-padding-top:calc(var(--tp-h) + 52px)!important}
+  html.tb-lock,html.tb-lock body{overflow:hidden}
+
+  /* top header: round menu button + sport tabs */
+  .tp{display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:95;height:calc(var(--tp-h) + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;background:#000;border-bottom:1px solid #202228;font-family:Barlow,system-ui,sans-serif}
+  .tp-menu{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid #23262d;background:#15171b;color:#f1f2f4;display:grid;place-items:center;padding:0;min-height:0;cursor:pointer}
+  .tp-menu .nv-i{width:20px;height:20px}
+  .tp-tabs{display:flex;flex-wrap:nowrap;gap:0;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+  .tp-tabs::-webkit-scrollbar{display:none}
+  .tp-tabs a{flex:0 0 auto;white-space:nowrap;padding:10px 8px;font:800 18px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#e7e9ee;text-decoration:none}
+  .tp-tabs a.on{color:#f9a71f}
+
+  /* floating pill tab bar + round action button */
+  .tb{display:flex;align-items:center;gap:10px;position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:200;font-family:Barlow,system-ui,sans-serif}
+  .tb-pill{flex:1;min-width:0;display:flex;align-items:center;gap:2px;padding:6px;border-radius:999px;background:rgba(20,21,25,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid #2a2d34;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+  .tb-t,.tb-round{display:grid;place-items:center;color:#c9ccd3;text-decoration:none;border:0;background:transparent;cursor:pointer;padding:0;min-height:0;-webkit-tap-highlight-color:transparent}
+  .tb-t{flex:1 1 0;height:46px;border-radius:999px;transition:background .15s,color .15s}
+  .tb-t .nv-i,.tb-round .nv-i{width:26px;height:26px;stroke-width:2}
+  .tb-t.on{background:#32353d;color:#f9a71f}
+  .tb-t.on .nv-i{fill:currentColor;fill-opacity:.18}
+  .tb-t:active{background:#262930}
+  .tb-round{flex:none;width:58px;height:58px;border-radius:50%;background:rgba(20,21,25,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid #2a2d34;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+  .tb-round.on{color:#f9a71f}
+  .tb-t:focus-visible,.tb-round:focus-visible,.tp-menu:focus-visible{outline:2px solid #f9a71f;outline-offset:2px}
+
+  /* bottom sheet */
+  .tb-sheet{display:block;position:fixed;inset:0;z-index:300;visibility:hidden}
+  .tb-sheet:not([hidden]){visibility:visible}
+  .tb-sheet[hidden]{display:none}
+  .tb-back{position:absolute;inset:0;background:rgba(0,0,0,.65);opacity:0;transition:opacity .2s}
+  .tb-panel{position:absolute;left:0;right:0;bottom:0;max-height:82dvh;overflow:auto;overscroll-behavior:contain;background:#121317;border-top:1px solid #2a2d34;border-radius:26px 26px 0 0;padding:8px 12px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .22s cubic-bezier(.2,.8,.2,1);box-shadow:0 -18px 50px rgba(0,0,0,.6)}
+  .tb-sheet.open .tb-back{opacity:1}
+  .tb-sheet.open .tb-panel{transform:none}
+  .tb-grab{width:42px;height:5px;border-radius:5px;background:#3a404c;margin:2px auto 10px}
+  .tb-title{font:800 30px/1 "Barlow Condensed",sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#f1f2f4;padding:4px 8px 10px}
+  .tb-body .nv-item{padding:14px 12px;font-size:17px;border-radius:12px}
+  .tb-body .nv-i{width:22px;height:22px}
+
+  /* team sections: text tabs under the header (no pills) */
+  .tb-chips{display:block;position:sticky;top:calc(var(--tp-h) + env(safe-area-inset-top));z-index:90;background:#000;border-bottom:1px solid #202228}
+  .tb-chips-in{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:4px 8px}
+  .tb-chips-in::-webkit-scrollbar{display:none}
+  .tb-chips a{flex:0 0 auto;padding:11px 10px;color:#9aa1ad;text-decoration:none;font:800 17px/1 "Barlow Condensed",sans-serif;letter-spacing:.07em;text-transform:uppercase;position:relative}
+  .tb-chips a.on{color:#f9a71f}
+  .tb-chips a.on::after{content:"";position:absolute;left:10px;right:10px;bottom:2px;height:3px;border-radius:3px;background:#f9a71f}
+
+  /* flatter, edge-to-edge list feel: hairline dividers on near-black */
+  .panel,.card,.r,.guide{border-color:#23262d}
+}
+@media (prefers-reduced-motion:reduce){.tb-panel,.tb-back,.tb-t{transition:none}}

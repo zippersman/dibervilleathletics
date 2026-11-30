@@ -13,6 +13,11 @@
     players:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4c2.2.7 3.5 2.6 3.5 5.6"/>',
     leaders:'<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 14v4M8 21h8M10 18h4"/>',
     profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+    search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+    menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+    bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+    bars:'<path d="M5 20v-9M12 20V4M19 20v-6"/>',
+    dots:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
     box:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h6"/>'
   };
   var ic = function(k){ return '<svg class="nv-i" viewBox="0 0 24 24" aria-hidden="true">' + P[k] + '</svg>'; };
@@ -73,11 +78,94 @@
   bar.innerHTML = '<div class="nv-in"><a class="nv-link" href="index.html" aria-label="Home">' + ic("home") + '<span>Home</span></a>' + teamsDD + secDD + moreDD + '</div>';
   document.body.insertBefore(bar, document.body.firstChild);
 
+
+  /* ---- App-style mobile chrome (phones): bottom tab bar, bottom sheets, section chips ---- */
+  var TEAMFILES = ["basketball.html","soccer.html"].concat(Object.keys(TEAM_PAGES), ["boys-freshman.html"]);
+  var STATSFILES = ["stats-center.html","advanced-analytics.html"];
+  var cur = file === "index.html" ? "home" : file === "game-center.html" ? "scores" : TEAMFILES.indexOf(file) > -1 ? "teams" : STATSFILES.indexOf(file) > -1 ? "stats" : "more";
+  var TB = [["home","Home","home","index.html"],["scores","Scores","bolt","game-center.html"],["teams","Teams","ball",null],["stats","Stats","bars","stats-center.html"]];
+  var tb = document.createElement("nav");
+  tb.className = "tb";
+  tb.setAttribute("aria-label", "App tabs");
+  var pill = TB.map(function(t){
+    var on = cur === t[0], c = "tb-t" + (on ? " on" : "");
+    var inner = ic(t[2]);
+    return t[3] ? '<a class="' + c + '" href="' + t[3] + '" aria-label="' + t[1] + '"' + (on ? ' aria-current="page"' : '') + '>' + inner + '</a>'
+                : '<button type="button" class="' + c + '" data-sheet="' + t[0] + '" aria-label="' + t[1] + '" aria-haspopup="dialog" aria-expanded="false">' + inner + '</button>';
+  }).join("");
+  var srchOn = file === "athlete-profiles.html";
+  tb.innerHTML = '<div class="tb-pill">' + pill + '</div><a class="tb-round' + (srchOn ? ' on' : '') + '" href="athlete-profiles.html" aria-label="Search athletes">' + ic("search") + '</a>';
+  document.body.appendChild(tb);
+
+  /* top app header: menu button + sport tabs */
+  var BBALL = ["basketball.html","boys-freshman.html","girls-varsity.html","girls-jv.html","boys-varsity.html","boys-jv.html"];
+  var sportNow = file === "index.html" ? "all" : BBALL.indexOf(file) > -1 ? "basketball" : (file === "soccer.html" || file.indexOf("soccer-") === 0) ? "soccer" : "";
+  var tp = document.createElement("header");
+  tp.className = "tp";
+  tp.innerHTML = '<button type="button" class="tp-menu" data-sheet="more" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false">' + ic("menu") + '</button>' +
+    '<nav class="tp-tabs" aria-label="Sports">' + [["all","All","index.html"],["basketball","Basketball","basketball.html"],["soccer","Soccer","soccer.html"]].map(function(x){
+      return '<a href="' + x[2] + '"' + (sportNow === x[0] ? ' class="on" aria-current="page"' : '') + '>' + x[1] + '</a>';
+    }).join("") + '</nav>';
+  document.body.insertBefore(tp, document.body.firstChild);
+
+  var sheet = document.createElement("div");
+  sheet.className = "tb-sheet";
+  sheet.hidden = true;
+  sheet.innerHTML = '<div class="tb-back" data-close="1"></div><div class="tb-panel" role="dialog" aria-modal="true" aria-label="Menu"><div class="tb-grab"></div><div class="tb-title"></div><div class="tb-body"></div></div>';
+  document.body.appendChild(sheet);
+  var sheetOpener = null;
+  function openSheet(kind, btn){
+    sheetOpener = btn;
+    sheet.querySelector(".tb-title").textContent = kind === "teams" ? "Teams" : "More";
+    sheet.querySelector(".tb-body").innerHTML = kind === "teams" ? tm : moreItems;
+    sheet.hidden = false;
+    requestAnimationFrame(function(){ sheet.classList.add("open"); });
+    document.documentElement.classList.add("tb-lock");
+    btn.setAttribute("aria-expanded", "true");
+    var first = sheet.querySelector("a"); if (first) first.focus({preventScroll:true});
+  }
+  function closeSheet(){
+    if (sheet.hidden) return;
+    sheet.classList.remove("open");
+    document.documentElement.classList.remove("tb-lock");
+    if (sheetOpener){ sheetOpener.setAttribute("aria-expanded", "false"); sheetOpener.focus({preventScroll:true}); }
+    setTimeout(function(){ if (!sheet.classList.contains("open")) sheet.hidden = true; }, 220);
+  }
+  [tb, tp].forEach(function(el){ el.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest("[data-sheet]");
+    if (b) openSheet(b.getAttribute("data-sheet"), b);
+  }); });
+  sheet.addEventListener("click", function(e){
+    if (e.target.closest("[data-close]") || e.target.closest("a")) closeSheet();
+  });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeSheet(); });
+
+  var chips = null;
+  if (isTeam){
+    chips = document.createElement("div");
+    chips.className = "tb-chips";
+    chips.setAttribute("role", "navigation");
+    chips.setAttribute("aria-label", "Team sections");
+    chips.innerHTML = '<div class="tb-chips-in">' + TABS.map(function(t){ return '<a data-tab="' + t[0] + '" href="#' + t[0] + '">' + t[1] + '</a>'; }).join("") + '</div>';
+    document.body.insertBefore(chips, tp.nextSibling);
+    chips.addEventListener("click", function(){ window.scrollTo(0, 0); });
+  }
+  document.body.classList.add("has-tb");
+  if (!document.querySelector('link[href="app-mobile.css"]')){
+    var lk = document.createElement("link"); lk.rel = "stylesheet"; lk.href = "app-mobile.css";
+    document.head.appendChild(lk);
+  }
+
   function syncSections(){
     if (!isTeam) return;
     var cur = tabNow(), t = TABS.filter(function(x){ return x[0] === cur; })[0];
     var btn = bar.querySelector("#nv-sections .nv-btn");
     btn.innerHTML = ic(t[2]) + '<span id="nv-seclabel">' + t[1] + '</span>';
+    if (chips) chips.querySelectorAll("a").forEach(function(a){
+      var on = a.getAttribute("data-tab") === cur;
+      a.classList.toggle("on", on);
+      if (on){ a.setAttribute("aria-current", "true"); a.scrollIntoView({inline:"center", block:"nearest"}); } else a.removeAttribute("aria-current");
+    });
     bar.querySelectorAll("#nv-sections .nv-item").forEach(function(a){
       var on = a.getAttribute("data-tab") === cur;
       a.classList.toggle("on", on);
