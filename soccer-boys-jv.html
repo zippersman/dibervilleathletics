@@ -546,8 +546,24 @@ function vBox(){
   const v = (r, k) => num(r[k]) || 0;
   const T = k => rows.reduce((t, r) => t + v(r, k), 0);
   const line = (r, t) => `<tr class="${t ? "tot" : ""}"><td class="l">${t ? "" : esc(r["Jersey #"])}</td><td class="l">${t ? "Team" : esc(r.Player)}</td>${BOX.map(k => `<td>${t ? T(k) : v(r, k)}</td>`).join("")}</tr>`;
-  return `<h1>Box score</h1>${pick}<p style="margin:14px 0 0;font:700 28px/1.1 'Barlow Condensed',sans-serif"><span class="${rc(g.Result)}">${esc(g.Result)}</span> ${esc(TEAM)} ${g["Our Score"]}, ${lg(g.Opponent, 36)}${esc(g.Opponent)} ${g["Opp Score"]}</p>
-  <div class="scroll" style="margin-top:12px"><table><thead><tr><th class="l">#</th><th class="l">Player</th>${BOX.map(k => `<th>${k}</th>`).join("")}</tr></thead><tbody>${rows.map(r => line(r, 0)).join("")}${line(null, 1)}</tbody></table></div><p class="note">SH = shots, SOT = shots on target, SAV = saves, GA = goals against (goalkeeper), CK = corners, OFF = offsides, FC = fouls, YC/RC = yellow/red cards.</p>`;
+
+  const n0 = v => num(v) || 0;
+  const shortName = s => { const p = String(s || "").trim().split(/\s+/); return p.length > 1 ? p[0][0].toUpperCase() + ". " + p.slice(1).join(" ") : String(s || ""); };
+  const away = g["Home / Away"] === "Away", won = g.Result === "W", lost = g.Result === "L";
+  const side = us => {
+    const sc = us ? g["Our Score"] : g["Opp Score"], hi = us ? won : lost, dim = us ? lost : won;
+    const logo = us ? `<img src="diberville_warriors.png" alt="">` : lg(g.Opponent, 46);
+    return `<div class="bxtm"><span class="bxlg">${logo}</span><b class="bxsc${hi ? " hi" : dim ? " dim" : ""}">${esc(sc)}</b><span class="bxnm">${us ? "Warriors" : esc(g.Opponent)}</span></div>`;
+  };
+  const kind = (SEASON.split(" · ")[0] + " " + SPORT).toUpperCase();
+  const mHead = `<div class="bxh"><div class="bxk">${esc(kind)}</div><div class="bxmt">${away ? "D’IBERVILLE @ " + esc(g.Opponent.toUpperCase()) : esc(g.Opponent.toUpperCase()) + " @ D’IBERVILLE"}</div>
+    <div class="bxsb">${away ? side(true) : side(false)}<div class="bxmid"><b>Final</b><span>${esc(gdate(g.Date))}</span></div>${away ? side(false) : side(true)}</div></div>`;
+  const cell = (lab, val, cls) => `<div class="bxc${cls ? " " + cls : ""}"><b>${val}</b><span>${lab}</span></div>`;
+  const mRow = (r, t, cells) => `<div class="bxrow${t ? " bxtot" : ""}"><div class="bxav">${t ? `<img src="diberville_warriors.png" alt="">` : esc(ini(r.Player))}</div><div class="bxbd"><div class="bxnl">${t ? "Warriors · Team" : esc(shortName(r.Player)) + (r["Jersey #"] ? ` · <i>#${esc(r["Jersey #"])}</i>` : "")}</div><div class="bxst">${cells}</div></div></div>`;
+  const get = (r, t) => BOX.map((k, i) => cell(k, t ? T(k) : v(r, k), i < 2 ? "pts" : "")).join("");
+  const mobile = rows.length ? `<div class="bxm">${mHead}<div class="bxlist">${mRow(null, 1, get(null, 1))}${rows.map(r => mRow(r, 0, get(r, 0))).join("")}</div><p class="note">G = goals, A = assists, SH = shots, SOT = shots on target, SAV = saves, GA = goals against (goalkeeper), TKL = tackles, CK = corners, OFF = offsides, FC = fouls, YC/RC = yellow/red cards.</p></div>` : `<div class="bxm">${mHead}<div class="msg">No player stats entered for this game yet.</div></div>`;
+  return `<h1>Box score</h1>${pick}${mobile}<div class="bxd"><p style="margin:14px 0 0;font:700 28px/1.1 'Barlow Condensed',sans-serif"><span class="${rc(g.Result)}">${esc(g.Result)}</span> ${esc(TEAM)} ${g["Our Score"]}, ${lg(g.Opponent, 36)}${esc(g.Opponent)} ${g["Opp Score"]}</p>
+  <div class="scroll" style="margin-top:12px"><table><thead><tr><th class="l">#</th><th class="l">Player</th>${BOX.map(k => `<th>${k}</th>`).join("")}</tr></thead><tbody>${rows.map(r => line(r, 0)).join("")}${line(null, 1)}</tbody></table></div><p class="note">SH = shots, SOT = shots on target, SAV = saves, GA = goals against (goalkeeper), CK = corners, OFF = offsides, FC = fouls, YC/RC = yellow/red cards.</p></div>`;
 }
 
 /* ---- stat records ---- */
