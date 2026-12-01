@@ -200,6 +200,7 @@
   body.has-tb .bxc{flex:none;width:62px;text-align:center}
   body.has-tb .bxc b{display:block;font:800 19px/1.15 Barlow,system-ui,sans-serif;letter-spacing:0;white-space:nowrap}
   body.has-tb .bxc span{display:block;font:700 11px "Barlow Condensed",sans-serif;letter-spacing:.06em;color:var(--ap-mute);margin-top:1px}
+  body.has-tb .bxc em{display:block;font:600 13px Barlow,system-ui,sans-serif;font-style:normal;color:#cfd3da;margin-top:5px;letter-spacing:0}
   body.has-tb .bxc.pts b{color:var(--ap-acc)}
   body.has-tb .bxtot .bxnl{color:var(--ap-acc)}
   body.has-tb .bxtot .bxav{background:#000;border:1px solid #2a2d34}
