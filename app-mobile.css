@@ -176,30 +176,30 @@
   body.has-tb .bxd{display:none}
   body.has-tb .bxh{margin:14px -14px 0;border-bottom:1px solid var(--ap-line);padding:0 14px 14px;text-align:center}
   body.has-tb .bxk{color:var(--ap-mute);font:800 13px "Barlow Condensed",sans-serif;letter-spacing:.12em}
-  body.has-tb .bxmt{font:800 20px/1.15 Barlow,system-ui,sans-serif;letter-spacing:.02em;margin:2px 0 14px}
+  body.has-tb .bxmt{font:800 16px/1.15 Barlow,system-ui,sans-serif;letter-spacing:.02em;margin:2px 0 14px}
   body.has-tb .bxsb{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:6px}
   body.has-tb .bxtm{display:flex;flex-direction:column;align-items:center;min-width:0}
-  body.has-tb .bxlg{height:46px;display:flex;align-items:center;justify-content:center}
-  body.has-tb .bxlg img{width:46px;height:46px;object-fit:contain;margin:0}
-  body.has-tb .bxsc{font:800 52px/1 Barlow,system-ui,sans-serif;letter-spacing:-.02em;margin-top:6px;color:#f1f2f4}
+  body.has-tb .bxlg{height:38px;display:flex;align-items:center;justify-content:center}
+  body.has-tb .bxlg img{width:38px;height:38px;object-fit:contain;margin:0}
+  body.has-tb .bxsc{font:800 42px/1 Barlow,system-ui,sans-serif;letter-spacing:-.02em;margin-top:6px;color:#f1f2f4}
   body.has-tb .bxsc.dim{color:#6f7681}
-  body.has-tb .bxnm{color:var(--ap-acc);font:800 16px Barlow,system-ui,sans-serif;margin-top:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body.has-tb .bxnm{color:var(--ap-acc);font:800 14px Barlow,system-ui,sans-serif;margin-top:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   body.has-tb .bxmid{padding-top:14px;min-width:84px}
-  body.has-tb .bxmid b{display:block;font:800 22px Barlow,system-ui,sans-serif}
-  body.has-tb .bxmid span{display:block;color:var(--ap-mute);font:600 14px Barlow,system-ui,sans-serif;margin-top:3px}
+  body.has-tb .bxmid b{display:block;font:800 18px Barlow,system-ui,sans-serif}
+  body.has-tb .bxmid span{display:block;color:var(--ap-mute);font:600 12px Barlow,system-ui,sans-serif;margin-top:3px}
 
-  /* the whole list scrolls sideways together; avatars stay pinned on the left */
+  /* the whole list scrolls sideways together; avatars scroll away with their row */
   body.has-tb .bxlist{margin:0 -14px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   body.has-tb .bxlist::-webkit-scrollbar{display:none}
-  body.has-tb .bxrow{display:flex;align-items:flex-start;gap:12px;min-width:max-content;padding:14px 14px 12px 0;border-bottom:1px solid var(--ap-line)}
-  body.has-tb .bxav{position:sticky;left:0;z-index:2;flex:none;width:50px;height:50px;margin-left:14px;border-radius:50%;background:#1c1f25;color:#cfd3da;display:grid;place-items:center;font:800 17px Barlow,system-ui,sans-serif;overflow:hidden;box-shadow:12px 0 0 0 #000}
+  body.has-tb .bxrow{display:flex;align-items:flex-start;gap:10px;min-width:max-content;padding:7px 14px 6px 0;border-bottom:1px solid var(--ap-line)}
+  body.has-tb .bxav{flex:none;width:42px;height:42px;margin-left:14px;border-radius:50%;background:#1c1f25;color:#cfd3da;display:grid;place-items:center;font:800 14px Barlow,system-ui,sans-serif;overflow:hidden}
   body.has-tb .bxav img{width:100%;height:100%;object-fit:contain;padding:6px}
-  body.has-tb .bxnl{font:700 17px/1.2 Barlow,system-ui,sans-serif;color:#e7e9ee;white-space:nowrap;margin-bottom:3px}
+  body.has-tb .bxnl{font:700 14px/1.2 Barlow,system-ui,sans-serif;color:#e7e9ee;white-space:nowrap;margin-bottom:2px}
   body.has-tb .bxnl i{font-style:normal;color:var(--ap-mute);font-weight:600}
   body.has-tb .bxst{display:flex}
-  body.has-tb .bxc{flex:none;width:58px;text-align:left}
-  body.has-tb .bxc b{display:block;font:800 25px/1.1 Barlow,system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap}
-  body.has-tb .bxc span{display:block;font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.06em;color:var(--ap-mute);margin-top:1px}
+  body.has-tb .bxc{flex:none;width:62px;text-align:center}
+  body.has-tb .bxc b{display:block;font:800 19px/1.15 Barlow,system-ui,sans-serif;letter-spacing:0;white-space:nowrap}
+  body.has-tb .bxc span{display:block;font:700 11px "Barlow Condensed",sans-serif;letter-spacing:.06em;color:var(--ap-mute);margin-top:1px}
   body.has-tb .bxc.pts b{color:var(--ap-acc)}
   body.has-tb .bxtot .bxnl{color:var(--ap-acc)}
   body.has-tb .bxtot .bxav{background:#000;border:1px solid #2a2d34}
