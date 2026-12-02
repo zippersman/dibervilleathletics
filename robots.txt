@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://zippersman.github.io/dibervilleathletics/sitemap.xml
